@@ -1,111 +1,99 @@
-# ReceiptGo 🧾✨
+# ReceiptGo
 
-> **AI-Powered Receipt Scanner & Expense Tracker** — Upload receipt photos and let Google Gemini automatically extract all the data.
+ReceiptGo is a web application for uploading receipt images, extracting receipt data with Google Gemini, and saving receipts to a PostgreSQL database.
 
-![ReceiptGo](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs) ![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase) ![Gemini](https://img.shields.io/badge/Google-Gemini_AI-4285F4?logo=google)
+## Features
 
-## ✨ Features
+- Upload receipt images (JPEG, PNG, WebP)
+- Extract store name, amount, date, category, currency, and notes from receipt images
+- Review and edit extracted data before saving
+- View saved receipts
+- Filter receipts by category and month
+- Delete receipts
+- Show spending charts
 
-- 📷 **Upload receipt images** (JPEG, PNG, WebP) via drag-and-drop or file picker
-- 🤖 **Automatic AI extraction** — Google Gemini 1.5 Flash reads store name, amount, date, and category
-- ✏️ **Review & edit** — AI pre-fills the form, you can correct anything before saving
-- 🗃️ **Receipt dashboard** — Grid/list view with search and category filter
-- 📊 **Spending analytics** — Monthly bar chart + category donut chart with Recharts
-- 🗑️ **Delete receipts** — With confirmation dialog
-- 🌐 **Multi-currency** — USD, EUR, GBP, IDR, JPY, SGD, AUD, CAD
+## Tech Stack
 
-## 🛠️ Tech Stack
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Prisma 7
+- PostgreSQL
+- Google Gemini API
+- Vercel Blob for image storage
+- Recharts
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | Next.js 16 + TypeScript + React 19 |
-| Styling | Tailwind CSS v4 + Shadcn/ui |
-| Database | PostgreSQL via Supabase |
-| Image Storage | Supabase Storage |
-| AI Extraction | Google Gemini 1.5 Flash Vision |
-| Charts | Recharts |
-| ORM | Prisma 7 |
+## Requirements
 
-## 🚀 Setup
+- Node.js 18 or newer
+- A PostgreSQL database
+- A Google Gemini API key
+- A Vercel Blob read/write token
 
-### 1. Prerequisites
+## Environment Variables
 
-- Node.js 18+
-- A [Supabase](https://supabase.com) project
-- A [Google AI Studio](https://aistudio.google.com) API key
-
-### 2. Environment Variables
-
-Copy `.env.example` to `.env.local` and fill in your values:
-
-```bash
-cp .env.example .env.local
-```
+Create a `.env` file in the project root:
 
 ```env
-# Supabase PostgreSQL (from Supabase Dashboard → Settings → Database)
-DATABASE_URL="postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres?pgbouncer=true"
-DIRECT_URL="postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres"
-
-# Supabase (from Supabase Dashboard → Settings → API)
-NEXT_PUBLIC_SUPABASE_URL="https://[PROJECT-REF].supabase.co"
-NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
-
-# Google Gemini AI (from https://aistudio.google.com/app/apikey)
+DATABASE_URL="postgresql://..."
+DIRECT_URL="postgresql://..."
 GEMINI_API_KEY="your-gemini-api-key"
+BLOB_READ_WRITE_TOKEN="your-vercel-blob-token"
 ```
 
-### 3. Supabase Storage Setup
+Notes:
+- `DATABASE_URL` is used by the application.
+- `DIRECT_URL` is used by Prisma CLI commands.
 
-In your Supabase dashboard:
-1. Go to **Storage** → Create a bucket called `receipts`
-2. Set it to **Public**
-3. Add an RLS policy to allow uploads (or set to public for dev)
+## Setup
 
-### 4. Database Migration
+1. Install dependencies:
 
 ```bash
-npx prisma migrate dev --name init
+npm install
 ```
 
-### 5. Run Development Server
+2. Generate the Prisma client and apply migrations:
+
+```bash
+npx prisma generate
+npx prisma migrate dev
+```
+
+3. Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) 🎉
+4. Open `http://localhost:3000`.
 
-## 📁 Project Structure
+## Scripts
 
-```
+- `npm run dev` - start the development server
+- `npm run build` - build the application
+- `npm run start` - start the production server
+- `npm run lint` - run ESLint
+
+## Project Structure
+
+```text
 src/
-├── app/
-│   ├── api/
-│   │   ├── extract/route.ts    # Gemini AI extraction endpoint
-│   │   └── receipts/
-│   │       ├── route.ts        # GET all, POST create
-│   │       └── [id]/route.ts   # GET one, DELETE one
-│   ├── upload/page.tsx         # Upload & extraction page
-│   ├── page.tsx                # Dashboard
-│   ├── layout.tsx
-│   └── globals.css
-├── components/
-│   ├── image-uploader.tsx      # Drag & drop with AI trigger
-│   ├── receipt-form.tsx        # Form with AI pre-fill
-│   ├── receipt-card.tsx        # Receipt display card
-│   ├── receipt-list.tsx        # Filterable receipt grid
-│   └── spending-charts.tsx     # Recharts visualizations
-└── lib/
-    ├── prisma.ts               # Prisma client singleton
-    ├── supabase.ts             # Supabase storage helpers
-    ├── gemini.ts               # Google Gemini Vision extraction
-    └── constants.ts            # Categories, formatting utils
+  app/
+    api/
+      extract/route.ts        # Extract receipt data with Gemini
+      receipts/route.ts       # List and create receipts
+      receipts/[id]/route.ts  # Get and delete a receipt
+      upload/route.ts         # Upload receipt image
+    upload/page.tsx           # Upload page
+    page.tsx                  # Dashboard page
+  components/                 # UI components
+  lib/
+    constants.ts              # Categories and formatting helpers
+    gemini.ts                 # Gemini extraction logic
+    prisma.ts                 # Prisma client
+    upload.ts                 # Client upload helper
+prisma/
+  schema.prisma               # Database schema
 ```
-
-## 🎨 Design
-
-- Dark glassmorphism aesthetic with violet/indigo accents
-- Smooth hover animations and micro-interactions
-- Mobile-responsive layout
-- Drag-and-drop image upload with progress feedback
